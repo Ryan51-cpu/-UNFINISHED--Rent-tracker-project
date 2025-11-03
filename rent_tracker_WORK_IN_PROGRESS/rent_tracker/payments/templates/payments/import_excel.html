@@ -1,0 +1,54 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="max-w-3xl mx-auto mt-12 bg-gray-900 p-8 rounded-3xl shadow-2xl border border-gray-800 text-center">
+
+  <h2 class="text-3xl font-bold text-blue-400 mb-6">📂 Upload Excel File</h2>
+
+  <form id="uploadForm" method="post" enctype="multipart/form-data" class="space-y-6">
+    {% csrf_token %}
+
+    <div id="dropZone" class="border-2 border-dashed border-blue-500 p-10 rounded-2xl bg-gray-800 cursor-pointer hover:bg-gray-700 transition">
+      <p class="text-gray-300 mb-2">Drag & Drop or Click to Upload</p>
+      <input type="file" name="file" id="fileInput" class="hidden" accept=".xls,.xlsx" required>
+      <p id="fileName" class="text-blue-400 font-bold"></p>
+    </div>
+
+    <button type="submit" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-transform transform hover:scale-105">
+      🚀 Upload
+    </button>
+  </form>
+
+  {% for message in messages %}
+  <p class="mt-4 text-sm {% if message.tags == 'error' %}text-red-400{% else %}text-green-400{% endif %}">
+    {{ message }}
+  </p>
+  {% endfor %}
+</div>
+
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileName = document.getElementById('fileName');
+
+dropZone.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) fileName.textContent = fileInput.files[0].name;
+});
+
+dropZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropZone.classList.add('bg-gray-700');
+});
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('bg-gray-700');
+});
+
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  fileInput.files = e.dataTransfer.files;
+  if (fileInput.files.length) fileName.textContent = fileInput.files[0].name;
+});
+</script>
+{% endblock %}

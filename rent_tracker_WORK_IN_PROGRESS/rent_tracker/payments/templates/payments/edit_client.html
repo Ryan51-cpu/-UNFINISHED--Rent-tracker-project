@@ -1,0 +1,121 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="max-w-3xl mx-auto mt-10 space-y-8">
+
+  <!-- Payment Summary Card -->
+  <div class="bg-gray-900 p-6 rounded-3xl shadow-2xl border border-gray-800">
+    <h2 class="text-2xl font-bold text-blue-400 mb-4 text-center">💰 Client Payment Summary</h2>
+    <div class="grid grid-cols-3 gap-6 text-center">
+      <div class="p-4 bg-gray-800 rounded-2xl border border-gray-700 shadow">
+        <p class="text-gray-400 font-semibold">Monthly Rent</p>
+        <p class="text-white text-xl font-bold">৳{{ client.monthly_rent|floatformat:2 }}</p>
+      </div>
+      <div class="p-4 bg-gray-800 rounded-2xl border border-gray-700 shadow">
+        <p class="text-gray-400 font-semibold">Total Paid</p>
+        <p class="text-white text-xl font-bold">৳{{ client.paid_amount|floatformat:2 }}</p>
+      </div>
+      <div class="p-4 bg-gray-800 rounded-2xl border border-gray-700 shadow">
+        <p class="text-gray-400 font-semibold">Missing Amount</p>
+        <p class="text-red-400 text-xl font-bold">৳{{ client.total_due_now|floatformat:2 }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Previous Payments -->
+  <div class="bg-gray-900 p-6 rounded-3xl shadow-2xl border border-gray-800">
+    <h2 class="text-2xl font-bold text-purple-400 mb-4 text-center">📜 Previous Payments</h2>
+    <div class="overflow-x-auto rounded-xl">
+      <table class="w-full text-left text-gray-300 border-collapse">
+        <thead class="bg-gray-800 text-gray-400 uppercase text-sm">
+          <tr>
+            <th class="py-2 px-4">Date</th>
+            <th class="py-2 px-4">Amount Paid</th>
+            <th class="py-2 px-4">Advance Applied</th>
+            <th class="py-2 px-4">Missing</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in client.payments.all %}
+          <tr class="hover:bg-gray-800/70 transition">
+            <td class="py-2 px-4">{{ payment.date|date:"M d, Y" }}</td>
+            <td class="py-2 px-4">৳{{ payment.paid_amount|floatformat:2 }}</td>
+            <td class="py-2 px-4">৳{{ payment.advance_amount|floatformat:2 }}</td>
+            <td class="py-2 px-4 text-red-400">৳{{ payment.missing_amount|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="py-4 text-center text-gray-500">No previous payments recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Client Form -->
+  <div class="bg-gray-900 p-10 rounded-3xl shadow-2xl border border-gray-800">
+    <h1 class="text-3xl font-extrabold text-blue-400 mb-4 text-center">✏️ Edit Client</h1>
+    <p class="text-gray-400 text-center mb-6">Update client information and payment details below.</p>
+
+    <form method="POST" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Full Name -->
+      <div>
+        <label class="block text-gray-400 mb-2">Full Name</label>
+        <input type="text" name="name" value="{{ client.name }}" placeholder="e.g. John Doe" required
+               class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-100">
+      </div>
+
+      <!-- Building -->
+      <div>
+        <label class="block text-gray-400 mb-2">Building</label>
+        <select name="building" required
+                class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-100">
+          <option value="" disabled>Select Building</option>
+          {% for building in buildings %}
+          <option value="{{ building.id }}" {% if client.building.id == building.id %}selected{% endif %}>
+            {{ building.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Apartment & Floor -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-gray-400 mb-2">Apartment Number</label>
+          <input type="text" name="apartment_number" value="{{ client.apartment_number }}" placeholder="e.g. 101A" required
+                 class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-400 text-gray-100">
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-2">Floor</label>
+          <input type="number" name="floor" value="{{ client.floor }}" placeholder="e.g. 2" required
+                 class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-gray-100">
+        </div>
+      </div>
+
+      <!-- Advanced Payment -->
+      <div>
+        <label class="block text-gray-400 mb-2">Advanced Payment (Optional)</label>
+        <input type="number" name="advance_amount" value="{{ client.advance_amount }}" placeholder="৳0.00" min="0" step="0.01"
+               class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-400 text-gray-100">
+        <p class="text-gray-500 text-sm mt-1">Enter any advance payment the client has already made.</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-between mt-8">
+        <a href="{% url 'client_detail' client.id %}" 
+           class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-semibold transition transform hover:scale-105">
+           ← Cancel
+        </a>
+        <button type="submit"
+                class="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg transition transform hover:scale-105">
+          💾 Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% comment %} TODO: add edit client functionality {% endcomment %}

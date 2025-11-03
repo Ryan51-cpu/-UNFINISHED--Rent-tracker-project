@@ -1,0 +1,15 @@
+{% extends "payments/base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto mt-10 space-y-8">
+  <div class="bg-gray-900 p-6 rounded-3xl shadow-2xl border border-gray-800">
+    <h2 class="text-2xl font-bold text-center text-yellow-400 mb-4">📊 Export Client Payment Report as CSV</h2>
+    <p class="text-gray-400 text-center mb-6">Click the button below to download the client payment report in CSV format.</p>
+    <form method="GET" action="{% url 'export_report_csv' %}" class="text-center">
+      <button type="submit"
+              class="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform hover:scale-105">
+        📥 Download CSV Report
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

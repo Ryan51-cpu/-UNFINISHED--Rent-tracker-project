@@ -1,0 +1,58 @@
+<form method="get" class="mb-4" id="clientsTabel">
+    Start: <input type="date" name="start_date" value="{{ filters.start_date }}">
+    End: <input type="date" name="end_date" value="{{ filters.end_date }}">
+    Building: 
+    <select name="building">
+        <option value="">All</option>
+        {% for b in buildings %}
+        <option value="{{ b.id }}" {% if filters.building == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+    </select>
+    Status:
+    <select name="status">
+        <option value="">All</option>
+        <option value="current" {% if filters.status == "current" %}selected{% endif %}>Current</option>
+        <option value="arrears" {% if filters.status == "arrears" %}selected{% endif %}>In Arrear</option>
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+<h3>Summary</h3>
+<ul>
+    <li>Total Clients: {{ totals.clients }}</li>
+    <li>Total Collected: {{ totals.collected }}</li>
+    <li>Total Expected: {{ totals.expected }}</li>
+    <li>Total Debt: {{ totals.debt }}</li>
+    <li>Clients in Arrears: {{ totals.arrears }}</li>
+</ul>
+
+<table border="1" class="w-full">
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Building</th>
+            <th>Paid</th>
+            <th>Advance</th>
+            <th>Debt</th>
+            <th>Months</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in report_data %}
+        <tr style="background-color: {% if r.missing_amount > 0 %}#fdd{% else %}#dfd{% endif %}">
+            <td>{{ r.client.name }}</td>
+            <td>{{ r.client.building.name }}</td>
+            <td>{{ r.total_paid }}</td>
+            <td>{{ r.total_advance }}</td>
+            <td>{{ r.missing_amount }}</td>
+            <td>{{ r.months }}</td>
+            <td>{{ r.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">No clients found</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'export_report_csv' %}?start_date={{ filters.start_date }}&end_date={{ filters.end_date }}{% if filters.building %}&building={{ filters.building }}{% endif %}{% if filters.status %}&status={{ filters.status }}{% endif %}">Export CSV</a>

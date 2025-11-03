@@ -1,0 +1,49 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-12 p-8 bg-[#1E1E2F] rounded-3xl shadow-2xl border border-[#2A2A3C]">
+
+  <!-- Title -->
+  <h1 class="text-4xl font-extrabold text-center bg-gradient-to-r from-[#1FB6FF] via-[#2AFF88] to-[#E0E0E0] bg-clip-text text-transparent mb-6">
+    🏢 Add New Building
+  </h1>
+
+  <!-- Info / Tip -->
+  <p class="text-gray-400 mb-6 text-center">
+    Add a building to track clients and rents. Make sure the name is unique.
+  </p>
+
+  <!-- Form -->
+  <form method="POST" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Building Name -->
+    <div>
+      <label for="name" class="block text-gray-200 font-semibold mb-1">Building Name</label>
+      <input id="name" type="text" name="name" placeholder="e.g., Sunshine Apartments" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 placeholder-gray-500 transition">
+    </div>
+
+    <!-- Submit -->
+    <button type="submit"
+            class="w-full bg-gradient-to-r from-[#1FB6FF] to-[#2AFF88] hover:from-[#2AFF88] hover:to-[#1FB6FF] text-white font-bold py-4 rounded-xl shadow-xl transition transform hover:scale-105">
+      Add Building
+    </button>
+  </form>
+
+  <!-- Back Button -->
+  <div class="text-center mt-6">
+    <a href="{% url 'buildings_page' %}" 
+       class="inline-block bg-[#1FB6FF] hover:bg-[#2AFF88] text-gray-900 px-6 py-3 rounded-xl shadow-md transition">
+      ← Back to Buildings
+    </a>
+  </div>
+
+</div>
+
+<!-- Optional: client-side feedback if name exists -->
+{% if form.errors %}
+<script>
+  alert("⚠️ {{ form.errors.as_text|escapejs }}");
+</script>
+{% endif %}
+{% endblock %}

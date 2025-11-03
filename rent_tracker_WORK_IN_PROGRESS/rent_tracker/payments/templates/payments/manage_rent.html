@@ -1,0 +1,92 @@
+{% extends 'payments/base.html' %}
+
+{% block title %}Manage Rent | Rent Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto mt-10 bg-gray-900 p-8 rounded-3xl shadow-2xl border border-gray-800">
+  <h1 class="text-4xl font-extrabold text-blue-400 mb-10 text-center">💰 Manage Client Rent</h1>
+
+  <!-- 🔍 Search + Filters -->
+  <div class="flex flex-col sm:flex-row justify-between gap-4 mb-8">
+    <input type="text" id="searchInput" placeholder="🔎 Search clients by name, building, or apartment..."
+           class="flex-1 p-4 rounded-xl bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+    <select id="buildingFilter" class="p-4 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 focus:ring-2 focus:ring-blue-500">
+      <option value="">🏢 All Buildings</option>
+      {% for building in buildings %}
+        <option value="{{ building.name }}">{{ building.name }}</option>
+      {% endfor %}
+    </select>
+
+    <a href="{% url 'update_rent' %}" 
+       class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-transform transform hover:scale-105">
+       🔄 Update Monthly Rent
+    </a>
+  </div>
+
+  {% if clients %}
+  <div class="overflow-x-auto rounded-2xl shadow-lg border border-gray-800">
+    <table class="w-full text-left text-gray-300 border-collapse">
+      <thead class="bg-gray-800 text-gray-400 uppercase text-sm tracking-wider">
+        <tr>
+          <th class="py-3 px-4">#</th>
+          <th class="py-3 px-4">Client</th>
+          <th class="py-3 px-4">Building</th>
+          <th class="py-3 px-4">Apt #</th>
+          <th class="py-3 px-4">Floor</th>
+          <th class="py-3 px-4">Paid</th>
+          <th class="py-3 px-4">Advance</th>
+          <th class="py-3 px-4">Owed</th>
+          <th class="py-3 px-4 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="clientTableBody">
+        {% for client in clients %}
+        <tr class="hover:bg-gray-800/80 transition cursor-pointer border-b border-gray-800">
+          <td class="py-3 px-4 font-bold text-white">{{ forloop.counter }}</td>
+          <td class="py-3 px-4">{{ client.name }}</td>
+          <td class="py-3 px-4">{{ client.building.name }}</td>
+          <td class="py-3 px-4">{{ client.apartment_number }}</td>
+          <td class="py-3 px-4">{{ client.floor }}</td>
+          <td class="py-3 px-4 text-green-400">৳{{ client.paid_amount|floatformat:0 }}</td>
+          <td class="py-3 px-4 text-yellow-400">৳{{ client.advance_amount|floatformat:0 }}</td>
+          <td class="py-3 px-4 {% if client.debt_amount > 0 %}text-red-400{% else %}text-green-400{% endif %}">
+            ৳{{ client.debt_amount|floatformat:0 }}
+          </td>
+          <td class="py-3 px-4 text-center">
+            <a href="{% url 'client_detail' client.id %}" 
+               class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-lg text-white font-bold transition">
+              ✏️ Adjust
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-gray-400 text-center py-10 text-lg">No clients found 😢</p>
+  {% endif %}
+</div>
+
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const buildingFilter = document.getElementById('buildingFilter');
+  const rows = document.querySelectorAll('#clientTableBody tr');
+
+  function filterTable() {
+    const query = searchInput.value.toLowerCase();
+    const selectedBuilding = buildingFilter.value.toLowerCase();
+
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const matchesQuery = text.includes(query);
+      const matchesBuilding = selectedBuilding === '' || text.includes(selectedBuilding);
+      row.style.display = matchesQuery && matchesBuilding ? '' : 'none';
+    });
+  }
+
+  searchInput.addEventListener('input', filterTable);
+  buildingFilter.addEventListener('change', filterTable);
+</script>
+{% endblock %}

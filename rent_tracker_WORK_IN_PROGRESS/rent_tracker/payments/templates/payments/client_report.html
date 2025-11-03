@@ -1,0 +1,133 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto mt-10 p-8 bg-gradient-to-br from-gray-950 via-black to-gray-900 rounded-3xl shadow-2xl border border-gray-800">
+  
+  <!-- Header -->
+  <div class="text-center mb-10">
+    <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 animate-gradient-x">
+      📊 Client Rent Report
+    </h1>
+    <p class="text-gray-400 mt-2">Filter, analyze, and export your client payment data in style.</p>
+  </div>
+  
+  <!-- Filters -->
+  <form method="get" class="bg-gray-800/60 backdrop-blur border border-gray-700 rounded-2xl p-6 mb-10 flex flex-wrap gap-6 items-end justify-center">
+    <div>
+      <label class="block text-sm text-gray-400 font-medium mb-1">Search</label>
+      <input type="text" name="search" placeholder="Client name, phone, email" value="{{ filters.search }}"
+      class="bg-gray-900 border border-gray-700 text-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+    </div>
+    
+    <div>
+      <label class="block text-sm text-gray-400 font-medium mb-1">Start Date</label>
+      <input type="date" name="start_date" value="{{ filters.start_date }}"
+      class="bg-gray-900 border border-gray-700 text-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+    </div>
+    
+    <div>
+      <label class="block text-sm text-gray-400 font-medium mb-1">End Date</label>
+      <input type="date" name="end_date" value="{{ filters.end_date }}"
+             class="bg-gray-900 border border-gray-700 text-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+      <label class="block text-sm text-gray-400 font-medium mb-1">Building</label>
+      <select name="building"
+      class="bg-gray-900 border border-gray-700 text-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+      <option value="">All</option>
+      {% for b in buildings %}
+      <option value="{{ b.id }}" {% if filters.building == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  
+  <div>
+    <label class="block text-sm text-gray-400 font-medium mb-1">Status</label>
+    <select name="status"
+    class="bg-gray-900 border border-gray-700 text-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+    <option value="">All</option>
+    <option value="current" {% if filters.status == "current" %}selected{% endif %}>Current</option>
+    <option value="arrears" {% if filters.status == "arrears" %}selected{% endif %}>In Arrear</option>
+  </select>
+</div>
+
+<button type="submit"
+class="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-semibold px-6 py-2.5 rounded-xl shadow-md transition transform hover:scale-105">
+🔍 Filter
+</button>
+<!-- Export Button -->
+<div class="flex justify-center mt-6">
+  <a href="{% url 'export_client_report_csv' %}?start_date={{ filters.start_date }}&end_date={{ filters.end_date }}&building={{ filters.building }}&status={{ filters.status }}&search={{ filters.search }}"
+     class="bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform hover:scale-105">
+    ⬇️ Export as CSV
+  </a>
+</div>
+</form>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-10">
+    <div class="p-5 bg-gray-800 border border-gray-700 rounded-2xl text-center shadow-md">
+      <h3 class="text-gray-400 text-sm font-semibold">Total Clients</h3>
+      <p class="text-3xl font-bold text-white mt-1">{{ totals.clients }}</p>
+    </div>
+    <div class="p-5 bg-gray-800 border border-gray-700 rounded-2xl text-center shadow-md">
+      <h3 class="text-gray-400 text-sm font-semibold">Total Collected</h3>
+      <p class="text-3xl font-bold text-green-400 mt-1">৳{{ totals.collected }}</p>
+    </div>
+    <div class="p-5 bg-gray-800 border border-gray-700 rounded-2xl text-center shadow-md">
+      <h3 class="text-gray-400 text-sm font-semibold">Total Expected</h3>
+      <p class="text-3xl font-bold text-blue-400 mt-1">৳{{ totals.expected }}</p>
+    </div>
+    <div class="p-5 bg-gray-800 border border-gray-700 rounded-2xl text-center shadow-md">
+      <h3 class="text-gray-400 text-sm font-semibold">Total Debt</h3>
+      <p class="text-3xl font-bold text-red-400 mt-1">৳{{ totals.debt }}</p>
+    </div>
+    <div class="p-5 bg-gray-800 border border-gray-700 rounded-2xl text-center shadow-md">
+      <h3 class="text-gray-400 text-sm font-semibold">Clients in Arrears</h3>
+      <p class="text-3xl font-bold text-yellow-400 mt-1">{{ totals.arrears }}</p>
+    </div>
+  </div>
+
+  <!-- Report Table -->
+  <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl shadow-lg mb-8">
+    <table class="w-full text-left text-sm text-gray-300 border-collapse">
+      <thead class="bg-gray-800 text-gray-400 uppercase tracking-wide text-xs">
+        <tr>
+          <th class="px-4 py-3 border-b border-gray-700">Client</th>
+          <th class="px-4 py-3 border-b border-gray-700">Phone</th>
+          <th class="px-4 py-3 border-b border-gray-700">Email</th>
+          <th class="px-4 py-3 border-b border-gray-700">Building</th>
+          <th class="px-4 py-3 border-b border-gray-700">Paid</th>
+          <th class="px-4 py-3 border-b border-gray-700">Advance</th>
+          <th class="px-4 py-3 border-b border-gray-700">Debt</th>
+          <th class="px-4 py-3 border-b border-gray-700">Months</th>
+          <th class="px-4 py-3 border-b border-gray-700">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in report_data %}
+          <tr class="hover:bg-gray-800/80 transition {{ 'bg-gray-900/30' }">
+            <td class="px-4 py-3 border-b border-gray-800 font-semibold text-gray-200">{{ r.client.name }}</td>
+            <td class="px-4 py-3 border-b border-gray-800">{{ r.client.phone }}</td>
+            <td class="px-4 py-3 border-b border-gray-800">{{ r.client.email }}</td>
+            <td class="px-4 py-3 border-b border-gray-800">{{ r.client.building.name }}</td>
+            <td class="px-4 py-3 border-b border-gray-800 text-green-400">৳{{ r.total_paid }}</td>
+            <td class="px-4 py-3 border-b border-gray-800 text-emerald-400">৳{{ r.total_advance }}</td>
+            <td class="px-4 py-3 border-b border-gray-800 text-red-400">৳{{ r.missing_amount }}</td>
+            <td class="px-4 py-3 border-b border-gray-800">{{ r.months }}</td>
+            <td class="px-4 py-3 border-b border-gray-800 font-semibold {{ 'text-red-400' }}">{{ r.status }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-gray-500 py-6">No clients found for this filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto mt-12 p-8 bg-gray-900 rounded-3xl shadow-2xl border border-gray-800">
+
+  <h1 class="text-3xl font-extrabold text-purple-400 mb-4 text-center drop-shadow-lg">
+    🏢 Edit Building
+  </h1>
+  <p class="text-gray-400 text-center mb-6">
+    Update the building name or add optional notes about this property.
+  </p>
+
+  <form method="POST" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Building Name -->
+    <div>
+      <label for="name" class="block text-gray-200 font-semibold mb-2">Building Name</label>
+      <input id="name" type="text" name="name" value="{{ building.name }}" required
+             class="w-full p-4 rounded-xl bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400 text-gray-100 placeholder-gray-400 transition">
+    </div>
+
+    <!-- Optional Notes -->
+    <div>
+      <label for="notes" class="block text-gray-200 font-semibold mb-2">Notes (Optional)</label>
+      <textarea id="notes" name="notes" placeholder="Add any notes about this building..."
+                class="w-full p-4 rounded-xl bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400 text-gray-100 placeholder-gray-400 transition">{{ building.notes|default_if_none:"" }}</textarea>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit"
+            class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg transition transform hover:scale-105">
+      💾 Update Building
+    </button>
+  </form>
+
+  <!-- Back Button -->
+  <div class="text-center mt-6">
+    <a href="{% url 'buildings_page' %}" 
+       class="inline-block bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-xl shadow-md transition">
+      ← Back to Buildings
+    </a>
+  </div>
+
+</div>
+{% endblock %}

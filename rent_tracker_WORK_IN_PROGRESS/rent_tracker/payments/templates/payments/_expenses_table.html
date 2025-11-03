@@ -1,0 +1,72 @@
+<!-- payments/_expenses_table.html -->
+
+<table class="w-full text-sm sm:text-base text-gray-300 border-collapse">
+  <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-wide">
+    <tr>
+      <th class="py-3 px-4 text-left">ID</th>
+      <th class="py-3 px-4 text-left">Name</th>
+      <th class="py-3 px-4 text-left">Category</th>
+      <th class="py-3 px-4 text-left">Amount (৳)</th>
+      <th class="py-3 px-4 text-left">Date</th>
+      <th class="py-3 px-4 text-left">Notes</th>
+      <th class="py-3 px-4 text-center">Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for e in expenses %}
+    <tr class="hover:bg-gray-800/70 transition border-b border-gray-800">
+      <td class="py-3 px-4">{{ e.id }}</td>
+      <td class="py-3 px-4 font-semibold text-gray-100">{{ e.name }}</td>
+      <td class="py-3 px-4">
+        <span class="inline-block px-2 py-1 rounded-lg text-xs font-semibold
+          {% if e.category == 'bill_pay' %}bg-yellow-500/20 text-yellow-400
+          {% elif e.category == 'car' %}bg-gray-400/20 text-gray-300
+          {% elif e.category == 'electricity' %}bg-orange-500/20 text-orange-400
+          {% elif e.category == 'gas' %}bg-lime-500/20 text-lime-400
+          {% elif e.category == 'grocery' %}bg-green-500/20 text-green-400
+          {% elif e.category == 'internet' %}bg-blue-500/20 text-blue-400
+          {% elif e.category == 'loan_repayment' %}bg-purple-500/20 text-purple-400
+          {% elif e.category == 'maintenance' %}bg-teal-500/20 text-teal-400
+          {% elif e.category == 'medicine_dad' %}bg-rose-500/20 text-rose-400
+          {% elif e.category == 'medicine_mom' %}bg-pink-500/20 text-pink-400
+          {% elif e.category == 'medicine_bappy_family' %}bg-fuchsia-500/20 text-fuchsia-400
+          {% elif e.category == 'misc' %}bg-gray-600/20 text-gray-400
+          {% elif e.category == 'petty_cash' %}bg-cyan-500/20 text-cyan-400
+          {% elif e.category == 'salary' %}bg-emerald-500/20 text-emerald-400
+          {% elif e.category == 'water' %}bg-sky-500/20 text-sky-400
+          {% else %}bg-gray-700/20 text-gray-400
+          {% endif %}
+        ">
+          {{ e.get_category_display }}
+        </span>
+      </td>
+      <td class="py-3 px-4 text-red-400 font-semibold">৳{{ e.amount|floatformat:2 }}</td>
+      <td class="py-3 px-4 text-gray-400">{{ e.date|date:"Y-m-d" }}</td>
+      <td class="py-3 px-4 text-gray-500 max-w-[200px] truncate">{{ e.notes|default:"—" }}</td>
+      <td class="py-3 px-4 text-center space-x-3">
+        <a href="{% url 'edit_expense' e.id %}" class="text-blue-400 hover:text-blue-300 transition" title="Edit">✏️</a>
+        <form method="POST" action="{% url 'delete_expense' e.id %}" class="inline" onsubmit="return confirm('Delete this expense?');">
+          {% csrf_token %}
+          <button type="submit" class="text-red-500 hover:text-red-400 transition" title="Delete">🗑️</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" class="text-center py-8 text-gray-500 text-lg">
+        😴 No expenses found.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+
+  {% if expenses %}
+  <tfoot class="bg-gray-800/60 text-gray-300 font-semibold border-t border-gray-700">
+    <tr>
+      <td colspan="3" class="py-3 px-4 text-right">Total:</td>
+      <td colspan="4" class="py-3 px-4 text-red-400">৳{{ total_expenses|floatformat:2 }}</td>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>

@@ -1,0 +1,116 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto mt-12 p-10 bg-[#1E1E2F] rounded-3xl shadow-2xl border border-[#2A2A3C]">
+
+  <!-- Title -->
+  <h1 class="text-4xl font-extrabold text-center bg-gradient-to-r from-[#1FB6FF] via-[#2AFF88] to-[#E0E0E0] bg-clip-text text-transparent mb-4">
+    👤 Add New Client
+  </h1>
+
+  <!-- Info / Tips -->
+  <p class="text-gray-400 text-center mb-8">
+    Fill in the details below to start tracking rent, advance payments, and debts for this client.
+  </p>
+
+  <!-- Form -->
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Name -->
+    <div>
+      <label for="name" class="block text-gray-200 font-semibold mb-1">Full Name</label>
+      <input id="name" type="text" name="name" placeholder="e.g., John Doe" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 placeholder-gray-500 transition">
+    </div>
+
+    <!-- Building -->
+    <div>
+      <label for="building" class="block text-gray-200 font-semibold mb-1">Select Building</label>
+      <select id="building" name="building" required
+              class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 transition">
+        <option value="" disabled selected>Select a building</option>
+        {% for building in buildings %}
+          <option value="{{ building.id }}">{{ building.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Apartment Number & Floor -->
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label for="apartment_number" class="block text-gray-200 font-semibold mb-1">Apartment Number (optional)</label>
+        <input id="apartment_number" type="text" name="apartment_number" placeholder="e.g., 101A"
+               class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 placeholder-gray-500 transition">
+      </div>
+      <div>
+        <label for="floor" class="block text-gray-200 font-semibold mb-1">Floor (optional)</label>
+        <input id="floor" type="number" name="floor" placeholder="e.g., 3"
+               class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 placeholder-gray-500 transition">
+      </div>
+    </div>
+
+    <!-- Monthly Rent -->
+    <div>
+      <label for="monthly_rent" class="block text-gray-200 font-semibold mb-1">Monthly Rent (৳)</label>
+      <input id="monthly_rent" type="number" name="monthly_rent" placeholder="18000" value="{{ monthly_default }}" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#2AFF88] text-gray-100 placeholder-gray-500 transition">
+    </div>
+
+    <!-- Utility Bills -->
+    <div>
+      <label for="water" class="block text-gray-200 font-semibold mb-1">Water Bill</label>
+      <input id="water" type="number" name="water" placeholder="0.00" min="0" step="0.01" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 placeholder-gray-500 transition">
+    </div>
+    <div>
+      <label for="gas" class="block text-gray-200 font-semibold mb-1">Gas Bill</label>
+      <input id="gas" type="number" name="gas" placeholder="0.00" min="0" step="0.01" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#FFDD57] text-gray-100 placeholder-gray-500 transition">
+    </div>
+    <div>
+      <label for="service_charge" class="block text-gray-200 font-semibold mb-1">Service Charge</label>
+      <input id="service_charge" type="number" name="service_charge" placeholder="0.00" min="0" step="0.01" required
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#FFDD57] text-gray-100 placeholder-gray-500 transition">
+    </div>
+
+    <!-- Advanced Payment -->
+    <div>
+      <label for="advanced_payment" class="block text-gray-200 font-semibold mb-1">Advanced Payment (Optional)</label>
+      <input id="advanced_payment" type="number" name="advanced_payment" placeholder="0.00" min="0" step="0.01"
+             class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#FFDD57] text-gray-100 placeholder-gray-500 transition">
+    </div>
+
+    <!-- Payment Term -->
+    <div>
+      <label for="payment_term" class="block text-gray-200 font-semibold mb-1">Payment Term</label>
+      <select id="payment_term" name="payment_term" required
+              class="w-full p-4 rounded-xl bg-[#24242E] border border-[#2A2A3C] focus:outline-none focus:ring-2 focus:ring-[#1FB6FF] text-gray-100 transition">
+        <option value="current">Current</option>
+        <option value="in_arrear">In Arrear</option>
+      </select>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit"
+            class="w-full bg-gradient-to-r from-[#2AFF88] to-[#1FB6FF] hover:from-[#1FB6FF] hover:to-[#2AFF88] text-gray-900 font-bold py-4 rounded-xl shadow-xl transition transform hover:scale-105">
+      Add Client
+    </button>
+  </form>
+
+  <!-- Back Button -->
+  <div class="text-center mt-6">
+    <a href="{% url 'clients_page' %}" 
+       class="inline-block bg-[#1FB6FF] hover:bg-[#2AFF88] text-gray-900 px-6 py-3 rounded-xl shadow-md transition">
+      ← Back to Clients
+    </a>
+  </div>
+
+</div>
+
+<!-- Optional: display form errors immediately -->
+{% if form.errors %}
+<script>
+  alert("⚠️ {{ form.errors.as_text|escapejs }}");
+</script>
+{% endif %}
+{% endblock %}

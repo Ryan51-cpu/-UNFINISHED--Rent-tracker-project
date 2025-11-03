@@ -1,0 +1,286 @@
+{% extends 'payments/base.html' %}
+{% block title %}Dashboard | Rent Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto mt-8 px-6 pb-12">
+
+  <!-- Header -->
+  <header class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-cyan-300 to-blue-400">
+          🏠 Rent Management Dashboard
+        </h1>
+        <p class="mt-2 text-gray-400">Real-time overview — income, arrears, expenses & top clients.</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{% url 'client_report' %}" class="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 rounded-xl text-white font-semibold shadow">📊 Reports</a>
+        <a href="{% url 'add_client' %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-xl text-white font-semibold shadow">➕ Add Client</a>
+      </div>
+
+  </header>
+
+  <!-- Top stats -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
+    <div class="p-5 bg-gradient-to-br from-indigo-900/10 to-indigo-900/5 border border-indigo-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">🏢</div>
+      <div class="text-sm text-gray-400">Buildings</div>
+      <div class="text-2xl font-bold text-white mt-2" data-count="{{ buildings }}">{{ buildings }}</div>
+    </div>
+
+    <div class="p-5 bg-gradient-to-br from-purple-900/10 to-purple-900/5 border border-purple-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">👥</div>
+      <div class="text-sm text-gray-400">Clients</div>
+      <div class="text-2xl font-bold text-white mt-2" data-count="{{ clients_number }}">{{ clients_number }}</div>
+    </div>
+
+    <div class="p-5 bg-gradient-to-br from-green-900/10 to-green-900/5 border border-green-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">💰</div>
+      <div class="text-sm text-gray-400">Total Income</div>
+      <div class="text-2xl font-bold text-emerald-300 mt-2">৳{{ total_income|floatformat:2 }}</div>
+    </div>
+
+    <div class="p-5 bg-gradient-to-br from-yellow-900/10 to-yellow-900/5 border border-yellow-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">⚠️</div>
+      <div class="text-sm text-gray-400">Total Missing</div>
+      <div class="text-2xl font-bold text-yellow-300 mt-2">৳{{ total_missing|floatformat:2 }}</div>
+    </div>
+
+    <div class="p-5 bg-gradient-to-br from-red-900/10 to-red-900/5 border border-red-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">💸</div>
+      <div class="text-sm text-gray-400">Expenses</div>
+      <div class="text-2xl font-bold text-red-400 mt-2">৳{{ total_expenses|floatformat:2 }}</div>
+    </div>
+
+    <div class="p-5 bg-gradient-to-br from-emerald-900/10 to-emerald-900/5 border border-emerald-700 rounded-2xl shadow-glow text-center">
+      <div class="text-2xl mb-1">📈</div>
+      <div class="text-sm text-gray-400">Profit</div>
+      <div class="text-2xl font-bold text-emerald-400 mt-2">৳{{ profit|floatformat:2 }}</div>
+    </div>
+  </section>
+
+  <!-- Action / analytics row -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+    <!-- collection rate -->
+    <div class="col-span-1 bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <h3 class="text-sm text-gray-400 uppercase">📉 Collection Rate (this month)</h3>
+      <div class="mt-4 flex items-center justify-between">
+        <div>
+          <div class="text-3xl font-bold text-white">{{ collection_rate }}%</div>
+          <div class="text-sm text-gray-400 mt-1">Collected vs expected</div>
+        </div>
+        <div class="w-28 h-28">
+          <svg viewBox="0 0 36 36" class="w-28 h-28">
+            <path class="text-gray-800" d="M18 2a16 16 0 1 0 16 16A16 16 0 0 0 18 2z" fill="rgba(255,255,255,0.03)"></path>
+            <path class="text-emerald-400" stroke-linecap="round" stroke-width="1.8" fill="none"
+                  stroke-dasharray="{{ collection_rate }}, 100" d="M18 2a16 16 0 1 0 16 16A16 16 0 0 0 18 2z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- profit margin -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <h3 class="text-sm text-gray-400 uppercase">💹 Profit Margin</h3>
+      <div class="mt-4">
+        <div class="text-3xl font-bold text-white">{{ profit_margin }}%</div>
+        <div class="text-sm text-gray-400 mt-1">Profit / Total income</div>
+      </div>
+    </div>
+
+    <!-- arrears ratio -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <h3 class="text-sm text-gray-400 uppercase">💀 Arrears Ratio</h3>
+      <div class="mt-4">
+        <div class="text-3xl font-bold text-white">{{ arrears_ratio }}%</div>
+        <div class="text-sm text-gray-400 mt-1">Percent of clients behind</div>
+      </div>
+    </div>
+  </div>
+
+ <!-- Charts -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h4 class="text-lg font-semibold text-gray-200">Monthly Collection (12 months)</h4>
+        <div class="text-sm text-gray-400">Income vs. Time</div>
+      </div>
+      <div class="relative" style="height: 350px;">
+        <canvas id="monthlyChart" class="absolute inset-0 w-full h-full"></canvas>
+      </div>
+    </div>
+  
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h4 class="text-lg font-semibold text-gray-200">Top Debtors</h4>
+        <div class="text-sm text-gray-400">Biggest unpaid balances</div>
+      </div>
+      <div class="relative" style="height: 350px;">
+        <canvas id="debtorsChart" class="absolute inset-0 w-full h-full"></canvas>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Top lists + Recent expenses -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="col-span-1 lg:col-span-2 bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <h4 class="text-lg font-semibold text-green-400 mb-4">🏆 Top Paying Clients</h4>
+      {% if top_paying_clients %}
+        <ul class="space-y-3">
+          {% for c in top_paying_clients %}
+            <li class="flex justify-between items-center bg-gray-800/40 p-3 rounded-lg">
+              <div>
+                <p class="text-gray-200 font-semibold">{{ c.name }}</p>
+                <p class="text-sm text-gray-400">{{ c.building.name }} • Apt {{ c.apartment_number }}</p>
+              </div>
+              <div class="text-emerald-300 font-bold">৳{{ c.paid_amount|floatformat:2 }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-gray-500">No data</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <h4 class="text-lg font-semibold text-red-400 mb-4">💀 Top Debtors</h4>
+      {% if top_debtors %}
+        <ul class="space-y-3">
+          {% for c in top_debtors %}
+            <li class="flex justify-between items-center bg-gray-800/40 p-3 rounded-lg">
+              <div>
+                <p class="text-gray-200 font-semibold">{{ c.name }}</p>
+                <p class="text-sm text-gray-400">{{ c.building.name }} • Apt {{ c.apartment_number }}</p>
+              </div>
+              <div class="text-red-400 font-bold">৳{{ c.total_due_now|floatformat:2 }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-gray-500">No data</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent expenses -->
+  <div class="mt-8 bg-gray-900 border border-gray-800 rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="text-lg font-semibold text-purple-300">📉 Recent Expenses</h4>
+      <a href="{% url 'expenses' %}" class="text-sm text-blue-400 hover:underline">View all</a>
+    </div>
+
+    {% if recent_expenses %}
+      <div class="overflow-x-auto rounded-lg">
+        <table class="w-full text-left text-sm text-gray-300">
+          <thead class="bg-gray-800 text-gray-400 text-xs uppercase">
+            <tr>
+              <th class="py-2 px-3">Date</th>
+              <th class="py-2 px-3">Description</th>
+              <th class="py-2 px-3">Category</th>
+              <th class="py-2 px-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in recent_expenses %}
+              <tr class="hover:bg-gray-800/60 transition">
+                <td class="py-2 px-3">{{ e.date|date:"M d, Y" }}</td>
+                <td class="py-2 px-3">{{ e.name }}</td>
+                <td class="py-2 px-3 text-gray-400">{{ e.category }}</td>
+                <td class="py-2 px-3 text-right text-red-400">৳{{ e.amount|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-gray-500">No recent expenses.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Animated counters
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = +el.getAttribute('data-count') || 0;
+    let count = 0;
+    const step = Math.max(1, Math.floor(target / 60));
+    const t = setInterval(() => {
+      count += step;
+      if (count >= target) {
+        el.textContent = target;
+        clearInterval(t);
+      } else {
+        el.textContent = count;
+      }
+    }, 12);
+  });
+
+  // Monthly Chart
+  const months = {{ chart_months|safe }};
+  const monthlyData = {{ chart_monthly_collected|safe }};
+
+  const ctx1 = document.getElementById('monthlyChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Collected (৳)',
+        data: monthlyData,
+        fill: true,
+        tension: 0.35,
+        borderWidth: 2,
+        borderColor: 'rgba(34,197,94,0.95)',
+        backgroundColor: 'rgba(16,185,129,0.08)',
+        pointBackgroundColor: 'rgba(34,197,94,1)',
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, ticks: { color: '#cbd5e1' } },
+        x: { ticks: { color: '#cbd5e1' } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false }
+      }
+    }
+  });
+
+  // Top debtors chart
+  const debtorLabels = {{ chart_top_debtor_labels|safe }};
+  const debtorValues = {{ chart_top_debtor_values|safe }};
+  const ctx2 = document.getElementById('debtorsChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: debtorLabels,
+      datasets: [{
+        label: 'Debt (৳)',
+        data: debtorValues,
+        backgroundColor: 'rgba(239,68,68,0.9)',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true, ticks: { color: '#cbd5e1' } }, y: { ticks: { color: '#cbd5e1' } } }
+    }
+  });
+});
+</script>
+
+{% endblock %}

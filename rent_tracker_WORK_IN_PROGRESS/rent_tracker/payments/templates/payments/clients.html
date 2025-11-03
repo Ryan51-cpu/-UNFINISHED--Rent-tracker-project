@@ -1,0 +1,178 @@
+{% extends 'payments/base.html' %}
+{% block content %}
+<div class="min-h-screen px-4 pt-10 max-w-[98%] mx-auto">
+
+  <!-- Title -->
+  <h1 class="text-4xl font-extrabold text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400 drop-shadow-lg">
+    🏢 Client Management
+  </h1>
+
+  <!-- Filters + Actions -->
+  <div class="flex flex-wrap justify-between items-center mb-8 gap-3">
+
+    <form method="get" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+
+      <!-- Search -->
+      <input 
+        id="searchInput" type="text" name="q" placeholder="Search name, apartment, ID, or floor..."
+        value="{{ query }}"
+        class="px-4 py-2 w-72 rounded-xl bg-gray-800 border border-gray-700 text-gray-100 focus:ring-2 focus:ring-blue-400 outline-none transition"
+      >
+
+      <!-- Building Filter -->
+      {% if buildings %}
+      <select name="building" class="px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 text-gray-100 focus:ring-2 focus:ring-blue-400 transition">
+        <option value="">All Buildings</option>
+        {% for b in buildings %}
+        <option value="{{ b.id }}" {% if b.id|stringformat:'s' == request.GET.building %}selected{% endif %}>
+          {{ b.name }}
+        </option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+      <!-- Search Button -->
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-xl text-white font-semibold transition">
+        🔍 Search
+      </button>
+
+      <!-- Status Filters -->
+      <div class="flex gap-2 mt-2 sm:mt-0 flex-wrap">
+        <button type="submit" name="status" value="" class="px-4 py-1 rounded-full border {% if not status_filter %}bg-gray-700 text-white{% else %}bg-gray-800 text-gray-300{% endif %}">All</button>
+        <button type="submit" name="status" value="paid" class="px-4 py-1 rounded-full border {% if status_filter == 'paid' %}bg-green-600 text-white{% else %}bg-gray-800 text-gray-300{% endif %}">✅ Paid</button>
+        <button type="submit" name="status" value="partial" class="px-4 py-1 rounded-full border {% if status_filter == 'partial' %}bg-yellow-500 text-black{% else %}bg-gray-800 text-gray-300{% endif %}">🟡 Partial</button>
+        <button type="submit" name="status" value="missing" class="px-4 py-1 rounded-full border {% if status_filter == 'missing' %}bg-red-600 text-white{% else %}bg-gray-800 text-gray-300{% endif %}">⚠️ Pending</button>
+      </div>
+    </form>
+
+    <!-- Actions -->
+    <div class="flex gap-2 flex-wrap mt-2 sm:mt-0">
+      <button id="updateRentBtn" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition hover:scale-105 shadow">
+        🔁 Update Rent
+      </button>
+      <a href="{% url 'add_client' %}" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold transition hover:scale-105">
+        ➕ Add Client
+      </a>
+      <a href="{% url 'upload_excel' %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition hover:scale-105">
+        📂 Upload Excel
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
+    {% for title, value, color in summary_cards %}
+    <div class="p-4 bg-gray-800 rounded-2xl border border-gray-700 text-center shadow hover:shadow-lg transition">
+      <h3 class="text-gray-400 text-sm font-semibold">{{ title }}</h3>
+      <p class="{{ color }} text-2xl font-bold">৳{{ value|floatformat:2 }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Clients Table -->
+  <div id="clientsTable" class="overflow-x-auto border border-gray-800 rounded-2xl shadow-lg w-full">
+    <table class="w-full text-left text-gray-300 text-xs sm:text-sm md:text-base whitespace-nowrap">
+      <thead class="bg-gray-800 text-gray-400 uppercase text-xs sticky top-0">
+        <tr>
+          <th class="py-2 px-2">ID</th>
+          <th class="py-2 px-2">Client</th>
+          <th class="py-2 px-2">Apt</th>
+          <th class="py-2 px-2">Floor</th>
+          <th class="py-2 px-2">Building</th>
+          <th class="py-2 px-2">Rent</th>
+          <th class="py-2 px-2">💧 Water</th>
+          <th class="py-2 px-2">🔥 Gas</th>
+          <th class="py-2 px-2">🛠 Service</th>
+          <th class="py-2 px-2">Paid</th>
+          <th class="py-2 px-2">Advance</th>
+          <th class="py-2 px-2">Missing</th>
+          <th class="py-2 px-2">Status</th>
+          <th class="py-2 px-2 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        <tr class="hover:bg-gray-800/70 transition even:bg-gray-900/20">
+          <td class="py-2 px-2">{{ c.id }}</td>
+          <td class="py-2 px-2 font-semibold">{{ c.name }}</td>
+          <td class="py-2 px-2">{{ c.apartment_number|default:"—" }}</td>
+          <td class="py-2 px-2">{{ c.floor|default:"—" }}</td>
+          <td class="py-2 px-2">{{ c.building.name }}</td>
+          <td class="py-2 px-2">৳{{ c.monthly_rent|floatformat:2 }}</td>
+          <td class="py-2 px-2">৳{{ c.water|floatformat:2 }}</td>
+          <td class="py-2 px-2">৳{{ c.gas|floatformat:2 }}</td>
+          <td class="py-2 px-2">৳{{ c.service_charge|floatformat:2 }}</td>
+          <td class="py-2 px-2 text-green-400 font-medium">৳{{ c.paid_amount|floatformat:2 }}</td>
+          <td class="py-2 px-2 text-yellow-400 font-medium">৳{{ c.advance_amount|floatformat:2 }}</td>
+          <td class="py-2 px-2 text-red-400 font-semibold">৳{{ c.total_due_now|floatformat:2 }}</td>
+          <td class="py-2 px-2">
+            {% if c.total_due_now == 0 %}
+              <span class="bg-green-700/30 text-green-300 px-2 py-1 rounded-lg text-xs font-semibold" title="Paid on time ✅">✅ Paid</span>
+            {% elif c.total_due_now < c.monthly_rent %}
+              <span class="bg-yellow-700/30 text-yellow-300 px-2 py-1 rounded-lg text-xs font-semibold" title="Partial payment made 🟡">🟡 Partial</span>
+            {% else %}
+              <span class="bg-red-700/30 text-red-300 px-2 py-1 rounded-lg text-xs font-semibold animate-pulse" title="Payment missing ⚠️">⚠️ Pending</span>
+            {% endif %}
+          </td>
+          <td class="py-2 px-2 text-right">
+            <a href="{% url 'client_detail' c.id %}" class="bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded-lg text-white text-xs transition">
+              View
+            </a>
+          </td>
+          <td class="py-2 px-2 text-right">
+            <form action="{% url 'delete_client' c.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete {{ c.name }}?');">
+              {% csrf_token %}
+              <button type="submit"
+                      class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-sm flex items-center gap-1 transition transform hover:scale-105">
+                🗑️ Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="14" class="py-3 text-center text-gray-500 text-sm">No clients found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="mt-6 text-center text-gray-500 text-sm">
+    <p>Last rent update: {{ last_update|default:"—" }}</p>
+    <p class="mt-1">Powered by <span class="text-blue-400 font-semibold">RentTrack System</span></p>
+  </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('searchInput');
+searchInput?.addEventListener('input', e => {
+  const val = e.target.value.toLowerCase();
+  document.querySelectorAll('#clientsTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
+  });
+});
+
+const updateBtn = document.getElementById("updateRentBtn");
+updateBtn?.addEventListener("click", async () => {
+  updateBtn.disabled = true;
+  updateBtn.textContent = "Updating...";
+  try {
+    const res = await fetch("{% url 'update_rent' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": "{{ csrf_token }}", "Accept": "application/json" }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    alert(`✅ ${data.message} (${data.updated} clients updated)`);
+    location.reload();
+  } catch (err) {
+    alert("❌ Update failed. Try again.");
+    console.error(err);
+    updateBtn.disabled = false;
+    updateBtn.textContent = "🔁 Update Rent";
+  }
+});
+</script>
+{% endblock %}

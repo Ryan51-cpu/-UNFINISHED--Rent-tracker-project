@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Rent Tracker{% endblock %}</title>
+  
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-thumb {
+      background-color: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: #475569; }
+
+    .theme-toggle svg { transition: all 0.3s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-900 text-slate-100 transition-colors duration-500 dark:bg-slate-900 dark:text-slate-100">
+
+  <!-- 🔹 Navbar -->
+  <nav class="bg-gray-900 border-b border-gray-800 shadow-lg dark:bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+      <div class="flex items-center space-x-4">
+        <button id="menuToggle" class="text-gray-400 hover:text-white sm:hidden">☰</button>
+        <h1 class="text-xl sm:text-2xl font-bold text-blue-400">🏠 Rent Tracker</h1>
+      </div>
+
+      <div class="hidden sm:flex space-x-6 text-gray-300 font-medium">
+        <a href="{% url 'home' %}" class="hover:text-blue-400 transition">Dashboard</a>
+        <a href="{% url 'clients_page' %}" class="hover:text-blue-400 transition">Clients</a>
+        <a href="{% url 'add_payment_global' %}" class="hover:text-blue-400 transition">Add Payment</a>
+        <a href="{% url 'expenses' %}" class="hover:text-blue-400 transition">Expenses</a>
+        <a href="{% url 'buildings_page' %}" class="hover:text-blue-400 transition">Buildings</a>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- 🌗 THEME TOGGLE -->
+        <button id="themeToggle" class="theme-toggle w-9 h-9 rounded-full flex items-center justify-center border border-gray-700 bg-gray-800 hover:border-gray-500 hover:scale-105 transition">
+          <!-- Moon -->
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8 8 0 1010.586 10.586z"/>
+          </svg>
+          <!-- Sun -->
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-300 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 15a5 5 0 100-10 5 5 0 000 10z"/>
+            <path fill-rule="evenodd" d="M10 1a1 1 0 011 1v1a1 1 0 11-2 0V2a1 1 0 011-1zM10 18a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm9-8a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM3 10a1 1 0 01-1-1H1a1 1 0 110 2h1a1 1 0 011-1z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+
+        {% if user.is_authenticated %}
+          <span class="text-sm text-gray-400 hidden sm:block">👋 {{ user.username }}</span>
+          <form method="POST" action="{% url 'logout_view' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="text-red-400 hover:text-red-500 font-semibold transition bg-transparent border-none cursor-pointer">
+              Logout
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="text-blue-400 hover:text-blue-500 font-semibold transition">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- 🔹 Sidebar (mobile) -->
+  <div id="sidebar" class="fixed top-0 left-0 w-56 h-full bg-gray-900 border-r border-gray-800 transform -translate-x-full transition-transform sm:hidden z-50">
+    <div class="p-6 space-y-4">
+      <h2 class="text-blue-400 text-lg font-bold">Menu</h2>
+      <a href="{% url 'home' %}" class="block text-gray-300 hover:text-blue-400">Dashboard</a>
+      <a href="{% url 'clients_page' %}" class="block text-gray-300 hover:text-blue-400">Clients</a>
+      <a href="{% url 'add_payment_global' %}" class="block text-gray-300 hover:text-blue-400">Add Payment</a>
+      <a href="{% url 'expenses' %}" class="block text-gray-300 hover:text-blue-400">Expenses</a>
+      <a href="{% url 'buildings_page' %}" class="block text-gray-300 hover:text-blue-400">Buildings</a>
+      <hr class="border-gray-700">
+
+      {% if user.is_authenticated %}
+      <form method="POST" action="{% url 'logout_view' %}">
+        {% csrf_token %}
+        <button type="submit" class="text-red-400 font-semibold">Logout</button>
+      </form>
+      {% else %}
+      <a href="{% url 'login' %}" class="text-blue-400 hover:text-blue-500 font-semibold transition">Login</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 🔹 Main Content -->
+  <main id="content" class="flex-grow px-6 py-8 sm:px-10 transition-colors duration-500">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- 🔹 Footer -->
+  <footer class="bg-gray-900 border-t border-gray-800 text-center py-4 text-gray-500 text-sm dark:bg-slate-900">
+    <p>© {{ now|date:"Y" }} Rent Tracker by Ahmed Deedat | All rights reserved.</p>
+  </footer>
+
+  <!-- 🔹 JS -->
+  <script>
+    // Sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('menuToggle');
+    toggle.addEventListener('click', () => sidebar.classList.toggle('-translate-x-full'));
+
+    // 🌗 THEME TOGGLE
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+
+    if (localStorage.theme === 'light') {
+      html.classList.remove('dark');
+      moonIcon.classList.add('hidden');
+      sunIcon.classList.remove('hidden');
+      document.body.classList.add('bg-slate-50', 'text-slate-800');
+      document.body.classList.remove('bg-slate-900', 'text-slate-100');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      moonIcon.classList.toggle('hidden', !isDark);
+      sunIcon.classList.toggle('hidden', isDark);
+      localStorage.theme = isDark ? 'dark' : 'light';
+      if (isDark) {
+        document.body.classList.add('bg-slate-900', 'text-slate-100');
+        document.body.classList.remove('bg-slate-50', 'text-slate-800');
+      } else {
+        document.body.classList.add('bg-slate-50', 'text-slate-800');
+        document.body.classList.remove('bg-slate-900', 'text-slate-100');
+      }
+    });
+  </script>
+
+</body>
+</html>
